@@ -7,6 +7,8 @@ import (
 
 	"studybuddy/internal/config"
 
+	"studybuddy/internal/models"
+
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 )
@@ -17,7 +19,18 @@ func main() {
 	}
 
 	db := config.ConnectDB()
-	_ = db // o vom folosi în Ziua 2
+
+	// Creează/actualizează tabelele pe baza modelelor (complementar cu fișierele din /migrations)
+	if err := db.AutoMigrate(
+		&models.User{},
+		&models.Follow{},
+		&models.StudySession{},
+		&models.JoinRequest{},
+	); err != nil {
+		log.Fatal("Eroare la AutoMigrate: ", err)
+	}
+
+	config.SeedDatabase(db)
 
 	r := gin.Default()
 

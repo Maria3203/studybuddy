@@ -1,0 +1,4 @@
+DROP TABLE IF EXISTS join_requests;
+DROP TABLE IF EXISTS study_sessions;
+DROP TABLE IF EXISTS follows;
+DROP TABLE IF EXISTS users;
