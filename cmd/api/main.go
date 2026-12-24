@@ -9,18 +9,25 @@ import (
 
 	"studybuddy/internal/models"
 
+	"studybuddy/internal/handlers"
+	"studybuddy/internal/middleware"
+	"studybuddy/internal/repositories"
+	"studybuddy/internal/services"
+
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 )
 
 func main() {
+	// 1. Încarcă variabilele din .env
 	if err := godotenv.Load(); err != nil {
 		log.Println("Atenție: fișierul .env nu a fost găsit, se folosesc variabilele de mediu.")
 	}
 
+	// 2. Conectează-te la baza de date
 	db := config.ConnectDB()
 
-	// Creează/actualizează tabelele pe baza modelelor (complementar cu fișierele din /migrations)
+	// 3. Creează/actualizează tabelele pe baza modelelor
 	if err := db.AutoMigrate(
 		&models.User{},
 		&models.Follow{},
@@ -30,8 +37,10 @@ func main() {
 		log.Fatal("Eroare la AutoMigrate: ", err)
 	}
 
+	// 4. Populează baza de date dacă e goală
 	config.SeedDatabase(db)
 
+	// 5. Inițializează router-ul Gin
 	r := gin.Default()
 
 	r.GET("/api/health", func(c *gin.Context) {
@@ -41,6 +50,39 @@ func main() {
 		})
 	})
 
+	// 6. Inițializare straturi (Repository -> Service -> Handler)
+	userRepo := repositories.NewUserRepository(db)
+	authService := services.NewAuthService(userRepo)
+	authHandler := handlers.NewAuthHandler(authService)
+
+	// 7. Grup API
+	api := r.Group("/api")
+	{
+		auth := api.Group("/auth")
+		{
+			auth.POST("/register", authHandler.Register)
+			auth.POST("/login", authHandler.Login)
+		}
+
+		protected := api.Group("/")
+		protected.Use(middleware.AuthMiddleware())
+		{
+			protected.GET("/me", func(c *gin.Context) {
+				userID, _ := c.Get("user_id")
+				role, _ := c.Get("role")
+				c.JSON(http.StatusOK, gin.H{
+					"user_id": userID,
+					"role":    role,
+				})
+			})
+
+			protected.GET("/admin/test", middleware.RequiredRole("admin"), func(c *gin.Context) {
+				c.JSON(http.StatusOK, gin.H{"message": "Salut, Admin! Ai acces complet. "})
+			})
+		}
+	}
+
+	// 8. Pornește serverul
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
