@@ -54,6 +54,9 @@ func main() {
 	userRepo := repositories.NewUserRepository(db)
 	authService := services.NewAuthService(userRepo)
 	authHandler := handlers.NewAuthHandler(authService)
+	followRepo := repositories.NewFollowRepository(db)
+	userService := services.NewUserService(userRepo, followRepo)
+	userHandler := handlers.NewUserHandler(userService)
 
 	// 7. Grup API
 	api := r.Group("/api")
@@ -79,6 +82,15 @@ func main() {
 			protected.GET("/admin/test", middleware.RequiredRole("admin"), func(c *gin.Context) {
 				c.JSON(http.StatusOK, gin.H{"message": "Salut, Admin! Ai acces complet. "})
 			})
+
+			// Profiluri
+			protected.GET("/users/:id", userHandler.GetProfile)
+			protected.PUT("/users/me", userHandler.UpdateProfile)
+
+			// Follow
+			protected.POST("/users/:id/follow", userHandler.FollowUser)
+			protected.GET("/follows/pending", userHandler.ListPendingFollows)
+			protected.PUT("/follows/:id", userHandler.RespondFollow)
 		}
 	}
 
