@@ -57,6 +57,9 @@ func main() {
 	followRepo := repositories.NewFollowRepository(db)
 	userService := services.NewUserService(userRepo, followRepo)
 	userHandler := handlers.NewUserHandler(userService)
+	sessionRepo := repositories.NewSessionRepository(db)
+	sessionService := services.NewSessionService(sessionRepo)
+	sessionHandler := handlers.NewSessionHandler(sessionService)
 
 	// 7. Grup API
 	api := r.Group("/api")
@@ -91,6 +94,14 @@ func main() {
 			protected.POST("/users/:id/follow", userHandler.FollowUser)
 			protected.GET("/follows/pending", userHandler.ListPendingFollows)
 			protected.PUT("/follows/:id", userHandler.RespondFollow)
+
+			// Study Sessions CRUD
+			protected.POST("/sessions", sessionHandler.Create)
+			protected.GET("/sessions", sessionHandler.List)
+			protected.GET("/sessions/:id", sessionHandler.GetByID)
+			protected.PUT("/sessions/:id", sessionHandler.Update)
+			protected.DELETE("/sessions/:id", sessionHandler.Delete)
+
 		}
 	}
 
