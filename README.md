@@ -25,29 +25,36 @@ Backend REST API pentru o platformă de grupuri de studiu și schimb de cunoști
     go test -v ./...
 
 ## Endpoint-uri principale
-Endpoint-uri principale
-Auth
-POST /api/auth/register — Înregistrare utilizator
-POST /api/auth/login — Autentificare (returnează JWT)
-Users & Follows
-GET /api/users/me — Profilul propriu
-PUT /api/users/me — Actualizare profil
-POST /api/users/:id/follow — Trimite cerere de follow
-GET /api/follows/pending — Cereri de follow primite (pending)
-PUT /api/follows/:id — Acceptă/respinge cerere de follow
-Study Sessions
-POST /api/sessions — Creează sesiune de studiu
-GET /api/sessions — Listează sesiuni (suportă ?subject=, ?level=, ?mode=, ?page=, ?limit=)
-GET /api/sessions/:id — Detalii sesiune
-PUT /api/sessions/:id — Modifică sesiune (creator / admin)
-DELETE /api/sessions/:id — Șterge sesiune (creator / admin)
-Join Requests
-POST /api/sessions/:id/join — Trimite cerere de participare
-GET /api/sessions/:id/requests — Vezi cererile pentru sesiune (creator / admin)
-GET /api/requests/me — Vezi cererile trimise de tine
-PUT /api/requests/:id — Răspunde la cerere ({"action":"accept"} sau {"action":"reject"})
 
-## Structura proiectului ##
+> Pentru rutele protejate, adaugă header-ul: `Authorization: Bearer <TOKEN_JWT>`
+
+### Auth
+- `POST /api/auth/register` — Înregistrare utilizator
+- `POST /api/auth/login` — Autentificare (returnează JWT)
+
+### Users & Follows
+- `GET /api/users/me` — Profilul propriu
+- `PUT /api/users/me` — Actualizare profil
+- `POST /api/users/:id/follow` — Trimite cerere de follow
+- `GET /api/follows/pending` — Cereri de follow primite (`pending`)
+- `PUT /api/follows/:id` — Acceptă/respinge cerere de follow
+
+### Study Sessions
+- `POST /api/sessions` — Creează sesiune de studiu
+- `GET /api/sessions` — Listează sesiuni (suportă `?subject=`, `?level=`, `?mode=`, `?page=`, `?limit=`)
+- `GET /api/sessions/:id` — Detalii sesiune
+- `PUT /api/sessions/:id` — Modifică sesiune (creator / admin)
+- `DELETE /api/sessions/:id` — Șterge sesiune (creator / admin)
+
+### Join Requests
+- `POST /api/sessions/:id/join` — Trimite cerere de participare
+- `GET /api/sessions/:id/requests` — Vezi cererile pentru sesiune (creator / admin)
+- `GET /api/requests/me` — Vezi cererile trimise de tine
+- `PUT /api/requests/:id` — Răspunde la cerere (`{"action":"accept"}` sau `{"action":"reject"}`)
+
+## Structura proiectului
+
+```text
 studybuddy/
 ├── cmd/api/            # Punctul de intrare în aplicație (main.go, rute)
 ├── internal/
@@ -59,3 +66,5 @@ studybuddy/
 │   └── services/       # Logica de business și teste unitare
 ├── .env.example
 └── README.md
+```
+
