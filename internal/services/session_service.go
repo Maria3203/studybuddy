@@ -41,8 +41,18 @@ func (s *SessionService) CreateSession(creatorID uint, title, subject, descripti
 	return session, nil
 }
 
-func (s *SessionService) ListSessions(subject string) ([]models.StudySession, error) {
-	return s.sessionRepo.FindAll(subject)
+func (s *SessionService) ListSessions(subject, level, mode string, page, limit int) ([]models.StudySession, int64, error) {
+	if page < 1 {
+		page = 1
+	}
+	if limit < 1 {
+		limit = 10
+	}
+	if limit > 50 {
+		limit = 50
+	}
+
+	return s.sessionRepo.FindWithFilters(subject, level, mode, page, limit)
 }
 
 func (s *SessionService) GetSessionByID(id uint) (*models.StudySession, error) {

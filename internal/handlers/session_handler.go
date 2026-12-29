@@ -73,14 +73,32 @@ func (h *SessionHandler) Create(c *gin.Context) {
 
 func (h *SessionHandler) List(c *gin.Context) {
 	subject := c.Query("subject") // filtrare optionala: ?subject=go
+	level := c.Query("level")
+	mode := c.Query("mode")
 
-	sessions, err := h.sessionService.ListSessions(subject)
+	page, err := strconv.Atoi(c.DefaultQuery("page", "1"))
+	if err != nil {
+		page = 1
+	}
+	limit, err := strconv.Atoi(c.DefaultQuery("limit", "10"))
+	if err != nil {
+		limit = 10
+	}
+
+	sessions, total, err := h.sessionService.ListSessions(subject, level, mode, page, limit)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Eroare la incarcarea sesiunilor"})
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"data": sessions})
+	c.JSON(http.StatusOK, gin.H{
+		"data": sessions,
+		"meta": gin.H{
+			"page":  page,
+			"limit": limit,
+			"total": total,
+		},
+	})
 }
 
 func (h *SessionHandler) GetByID(c *gin.Context) {

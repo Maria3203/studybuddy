@@ -46,3 +46,31 @@ func (r *SessionRepository) Update(session *models.StudySession) error {
 func (r *SessionRepository) Delete(id uint) error {
 	return r.db.Delete(&models.StudySession{}, id).Error
 }
+
+func (r *SessionRepository) FindWithFilters(subject, level, mode string, page, limit int) ([]models.StudySession, int64, error) {
+	var sessions []models.StudySession
+	var total int64
+
+	query := r.db.Model(&models.StudySession{})
+
+	if subject != "" {
+		// ILIKE face cautare case-insensitive in PostgreSQL
+		query = query.Where("subject ILIKE ?", "%"+subject+"%")
+	}
+	if level != "" {
+		query = query.Where("level = ?", level)
+	}
+	if mode != "" {
+		query = query.Where("mode = ?", mode)
+	}
+
+	// Numaram totalul INAINTE de Limit/Offset
+	if err := query.Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+
+	offset := (page - 1) * limit
+	err := query.Preload("Creator").Order("start_time asc").Limit(limit).Offset(offset).Find(&sessions).Error
+
+	return sessions, total, err
+}
