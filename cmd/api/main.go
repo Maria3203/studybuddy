@@ -60,6 +60,9 @@ func main() {
 	sessionRepo := repositories.NewSessionRepository(db)
 	sessionService := services.NewSessionService(sessionRepo)
 	sessionHandler := handlers.NewSessionHandler(sessionService)
+	joinRepo := repositories.NewJoinRequestRepository(db)
+	joinService := services.NewJoinRequestService(joinRepo, sessionRepo)
+	joinHandler := handlers.NewJoinRequestHandler(joinService)
 
 	// 7. Grup API
 	api := r.Group("/api")
@@ -101,6 +104,12 @@ func main() {
 			protected.GET("/sessions/:id", sessionHandler.GetByID)
 			protected.PUT("/sessions/:id", sessionHandler.Update)
 			protected.DELETE("/sessions/:id", sessionHandler.Delete)
+
+			// Join Requests
+			protected.POST("/sessions/:id/join", joinHandler.RequestJoin)
+			protected.GET("/sessions/:id/requests", joinHandler.ListForSession)
+			protected.GET("/requests/me", joinHandler.ListMine)
+			protected.PUT("/requests/:id", joinHandler.Respond)
 
 		}
 	}
